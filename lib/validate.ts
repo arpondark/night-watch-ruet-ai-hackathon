@@ -140,6 +140,36 @@ const TYPE_SPECS: Record<string, Spec[]> = {
   ],
 };
 
+const ENVELOPE = ["session_id", "seq", "type", "ts", "received_at"];
+const CONFIG_KEYS = ["night_start", "night_end", "hold_capacity_per_hour", "gap_timeout_ms", "accounts", "rules"];
+
+/**
+ * Copy of a valid event with only the fields the schema lists (§7.2: other fields must be ignored),
+ * so unlisted fields affect neither decisions nor duplicate detection.
+ */
+export function projectEvent(ev: any): any {
+  const paths = [...ENVELOPE, ...TYPE_SPECS[ev.type].map(([p]) => p)];
+  const out: any = {};
+  for (const path of paths) {
+    if (paths.some((q) => q.startsWith(path + "."))) continue; // a block: copy its listed children only
+    const parts = path.split(".");
+    let src = ev;
+    for (const k of parts.slice(0, -1)) src = src?.[k];
+    const last = parts[parts.length - 1];
+    if (!src || typeof src !== "object" || !(last in src)) continue;
+    let dst = out;
+    for (const k of parts.slice(0, -1)) dst = dst[k] ??= {};
+    dst[last] = src[last];
+  }
+  if (ev.type === "SESSION_START") {
+    const cfg: any = {};
+    for (const k of CONFIG_KEYS) if (k in ev.config) cfg[k] = ev.config[k];
+    cfg.accounts = ev.config.accounts.map((a: any) => ({ account_id: a.account_id, customer_id: a.customer_id, balance: a.balance }));
+    out.config = cfg;
+  }
+  return out;
+}
+
 /** Stateless validation. Returns an error response or null. */
 export function validateEvent(ev: any): Invalid | null {
   const env = check(ev, [

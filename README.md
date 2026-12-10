@@ -26,10 +26,15 @@ Endpoints: `GET /health` returns `{"status":"ok"}`; `POST /decide` takes one eve
 npm install
 cp .env.example .env.local   # then put your DEEPSEEK_API_KEY in .env.local
 npm run build && npm start          # PORT env var respected (default 3000)
-npm run replay -- ../problem_set/Night_Watch_Night_0.json http://localhost:3000
+npm run replay -- problem_set/Night_Watch_Night_0.json http://localhost:3000
 ```
 Optional env (see `.env.example`): `NW_PROVIDER`, `DEEPSEEK_MODEL`, `DEEPSEEK_BASE_URL`, `NW_COMPILE_TIMEOUT_MS` (default 7000),
+`NW_DEADLINE_MS` (default 7000: a money event not started this long after arrival is not applied, since the grader times out at 8 s),
 `NW_RULE_FIXTURES` (JSON file `{ "<rule text>": compiledRule }` to preload translations, e.g. `scripts/fixtures.p03.json`).
+
+## Postman
+Import `postman/NightWatch.postman_collection.json` and run it with the Collection Runner (set the `baseUrl` variable first).
+It covers Night 0, duplicates, out-of-order and stale seqs, and the §8.4 error codes. Regenerate it with `node scripts/make-postman.mjs`.
 
 ## Deploy
 State is in memory, so run exactly **one long-lived Node instance** (Render / Railway / Fly.io / a VPS).

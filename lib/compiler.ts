@@ -213,7 +213,17 @@ function compileText(text: string): Promise<any> {
 }
 
 export function sortRules<T extends { priority: number; id: string }>(rules: T[]): T[] {
-  return [...rules].sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return [...rules].sort((a, b) => a.priority - b.priority || compareCodePoints(a.id, b.id));
+}
+
+/** Orders strings by Unicode code point (Rule Language §1.2), not by UTF-16 unit as `<` does. */
+export function compareCodePoints(a: string, b: string): number {
+  const x = Array.from(a), y = Array.from(b);
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const d = x[i].codePointAt(0)! - y[i].codePointAt(0)!;
+    if (d) return d;
+  }
+  return x.length - y.length;
 }
 
 /** Throws if the ruleset cannot be compiled. */

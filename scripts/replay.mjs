@@ -2,7 +2,7 @@
 // Usage: node scripts/replay.mjs [night.json] [baseUrl]
 import fs from "node:fs";
 
-const file = process.argv[2] || "../problem_set/Night_Watch_Night_0.json";
+const file = process.argv[2] || "problem_set/Night_Watch_Night_0.json";
 const base = (process.argv[3] || "http://localhost:3000").replace(/\/$/, "");
 const night = JSON.parse(fs.readFileSync(file, "utf8"));
 const suffix = "-" + Date.now(); // fresh session per run
