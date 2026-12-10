@@ -10,6 +10,23 @@
 
 Endpoints: `GET /health` returns `{"status":"ok"}`; `POST /decide` takes one event and returns one decision.
 
+**Live base URL:** <https://ng-watch.vercel.app>
+
+## Tech stack
+
+- **Runtime:** Node.js, TypeScript 7
+- **Framework:** Next.js 16 (App Router route handlers for `/health` and `/decide`), React 19
+- **Database (optional):** PostgreSQL via `pg`, for session persistence and the compiled-rule cache
+- **Hosting:** Vercel
+- **Testing:** `scripts/replay.mjs` (replays a Night file), Postman/Newman collection in `postman/`
+
+## AI models and coding assistants used
+
+- **Rule compilation at runtime:** DeepSeek `deepseek-chat` (default, OpenAI-compatible API) turns each spoken English
+  rule into a JSON rule. Anthropic Claude (`claude-opus-5-5` via `@anthropic-ai/sdk`) can be used instead with `NW_PROVIDER=anthropic`.
+- **Coding assistants:** Claude Code (Anthropic, Claude Opus 5.5) helped write code, tests, the Postman collection and this README;
+  OpenAI Codex was used to audit the solution against the problem statement.
+
 ## How it works
 - `lib/validate.ts`: request validation (400 MALFORMED_JSON / MISSING_FIELD / INVALID_FIELD / UNKNOWN_TYPE).
 - `lib/engine.ts`: per-session state (balances, holds, freezes, history). Events are processed strictly in `seq` order.
